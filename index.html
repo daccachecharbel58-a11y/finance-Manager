@@ -1,211 +1,346 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Personal Finance Manager</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f2f2f2;
-            text-align: center;
-            padding: 30px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance Manager</title>
 
-        .container {
-            background: white;
-            padding: 25px;
-            max-width: 600px;
-            margin: auto;
-            border-radius: 12px;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        input, button {
-            padding: 12px;
-            margin: 7px;
-            font-size: 16px;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 25px;
+}
 
-        button {
-            cursor: pointer;
-            background: purple;
-            color: white;
-            border: none;
-            border-radius: 5px;
-        }
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
 
-        .danger {
-            background: red;
-        }
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
 
-        .balance {
-            font-size: 25px;
-            font-weight: bold;
-        }
+header h1 {
+    color: #1e3a5f;
+    margin-bottom: 10px;
+}
 
-        li {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-    </style>
+header p {
+    color: #64748b;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+h2 {
+    margin-bottom: 18px;
+    color: #1e3a5f;
+    font-size: 20px;
+}
+
+.rate {
+    background: #e0f2fe;
+    color: #075985;
+    text-align: center;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.stat h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.stat p {
+    font-size: 20px;
+    font-weight: bold;
+    color: #2563eb;
+    overflow-wrap: anywhere;
+}
+
+#remaining {
+    color: #16a34a;
+}
+
+#spent {
+    color: #dc2626;
+}
+
+label {
+    display: block;
+    margin: 12px 0 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2563eb;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.primary {
+    background: #2563eb;
+    color: white;
+    width: 100%;
+    margin-top: 18px;
+}
+
+.delete {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.reset {
+    background: #475569;
+    color: white;
+    margin-top: 15px;
+}
+
+.expense {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.expense:last-child {
+    border-bottom: none;
+}
+
+.expense-info h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.expense-info p {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.expense-amount {
+    text-align: right;
+    font-weight: bold;
+    color: #dc2626;
+    overflow-wrap: anywhere;
+}
+
+.expense-amount button {
+    display: block;
+    margin-top: 8px;
+}
+
+.empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 20px;
+}
+
+@media(max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .expense {
+        align-items: flex-start;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
+<header>
     <h1>💰 Personal Finance Manager</h1>
+    <p>Manage your money, track expenses and control your budget.</p>
+</header>
 
-    <h3>Set Your Monthly Budget</h3>
+<div class="rate">
+    Exchange Rate: 1 USD = 90,000 L.L.
+</div>
+
+<!-- Monthly Budget -->
+
+<div class="card">
+
+    <h2>Set Your Monthly Budget</h2>
+
+    <label for="budget">Monthly Budget ($)</label>
 
     <input type="number" id="budget"
-           placeholder="Enter your budget">
+           min="0" step="any"
+           placeholder="Enter your budget in USD">
 
-    <button onclick="setBudget()">Set Budget</button>
+    <button class="primary" onclick="setBudget()">
+        Save Budget
+    </button>
 
-    <h2>Total Spent</h2>
-    <p id="spent" class="balance">$0</p>
+</div>
 
-    <h2>Remaining Balance</h2>
-    <p id="remaining" class="balance">$0</p>
+<!-- Statistics -->
 
-    <hr>
+<div class="stats">
 
-    <h2>Add New Expense</h2>
+    <div class="stat">
+        <h3>Total Budget</h3>
+        <p id="budgetDisplay">$0.00</p>
+    </div>
+
+    <div class="stat">
+        <h3>Total Spent</h3>
+        <p id="spent">$0.00</p>
+    </div>
+
+    <div class="stat">
+        <h3>Remaining Balance</h3>
+        <p id="remaining">$0.00</p>
+    </div>
+
+</div>
+
+<!-- Add Expense -->
+
+<div class="card">
+
+    <h2>➕ Add New Expense</h2>
+
+    <label for="description">Expense Description</label>
 
     <input type="text" id="description"
-           placeholder="Expense description">
+           placeholder="Example: Food, Transport, Shopping">
 
-    <input type="number" id="amount"
-           placeholder="Amount">
+    <label for="usdAmount">Amount in USD ($)</label>
 
-    <br>
+    <input type="number" id="usdAmount"
+           min="0" step="any"
+           placeholder="Enter dollar amount">
 
-    <button onclick="addExpense()">Add Expense</button>
+    <label for="llAmount">Amount in L.L.</label>
 
-    <h2>Expense History</h2>
+    <input type="number" id="llAmount"
+           min="0" step="any"
+           placeholder="Enter Lebanese pound amount">
 
-    <ul id="history"></ul>
-
-    <button class="danger" onclick="resetData()">
-        Reset All
+    <button class="primary" onclick="addExpense()">
+        Add Expense
     </button>
+
+</div>
+
+<!-- Expense History -->
+
+<div class="card">
+
+    <h2>📋 Expense History</h2>
+
+    <div id="expenseList">
+        <p class="empty">No expenses yet.</p>
+    </div>
+
+    <button class="reset" onclick="resetAll()">
+        Reset All Data
+    </button>
+
+</div>
 
 </div>
 
 <script>
 
-let budget = 0;
-let expenses = [];
+// Exchange rate
+const RATE = 90000;
 
-function setBudget() {
+// Load saved data
+let budget = Number(localStorage.getItem("budget")) || 0;
 
-    let value = Number(
-        document.getElementById("budget").value
-    );
+let expenses = JSON.parse(
+    localStorage.getItem("expenses") || "[]"
+);
 
-    if (value <= 0) {
-        alert("Please enter a valid budget!");
-        return;
-    }
-
-    budget = value;
-
-    updateDisplay();
-    saveData();
+// Convert L.L. to USD
+function convertToUSD(amountLL) {
+    return amountLL / RATE;
 }
 
-function addExpense() {
-
-    let description =
-        document.getElementById("description").value;
-
-    let amount =
-        Number(document.getElementById("amount").value);
-
-    if (description.trim() === "" || amount <= 0) {
-        alert("Please enter valid information!");
-        return;
-    }
-
-    let expense = {
-        description: description,
-        amount: amount,
-        date: new Date().toLocaleDateString()
-    };
-
-    expenses.push(expense);
-
-    document.getElementById("description").value = "";
-    document.getElementById("amount").value = "";
-
-    updateDisplay();
-    saveData();
-}
-
-function calculateTotal() {
-
-    let total = 0;
-
-    for (let i = 0; i < expenses.length; i++) {
-        total += expenses[i].amount;
-    }
-
-    return total;
-}
-
-function updateDisplay() {
-
-    let total = calculateTotal();
-    let remaining = budget - total;
-
-    document.getElementById("spent").innerHTML =
-        "$" + total.toFixed(2);
-
-    document.getElementById("remaining").innerHTML =
-        "$" + remaining.toFixed(2);
-
-    document.getElementById("remaining").style.color =
-        remaining < 0 ? "red" : "green";
-
-    let history = document.getElementById("history");
-
-    history.innerHTML = "";
-
-    expenses.forEach(function(expense, index) {
-
-        let li = document.createElement("li");
-
-        li.innerHTML =
-            expense.description +
-            " - $" + expense.amount.toFixed(2) +
-            " (" + expense.date + ") ";
-
-        let btn = document.createElement("button");
-
-        btn.innerHTML = "Delete";
-        btn.className = "danger";
-
-        btn.onclick = function() {
-            deleteExpense(index);
-        };
-
-        li.appendChild(btn);
-        history.appendChild(li);
-
+// Format USD
+function formatUSD(amount) {
+    return "$" + amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     });
 }
 
-function deleteExpense(index) {
-
-    expenses.splice(index, 1);
-
-    updateDisplay();
-    saveData();
+// Format L.L.
+function formatLL(amount) {
+    return amount.toLocaleString("en-US", {
+        maximumFractionDigits: 0
+    }) + " L.L.";
 }
 
+// Save data
 function saveData() {
-
     localStorage.setItem("budget", budget);
 
     localStorage.setItem(
@@ -214,35 +349,260 @@ function saveData() {
     );
 }
 
-function loadData() {
+// Set budget (USD only)
+function setBudget() {
 
-    budget = Number(localStorage.getItem("budget")) || 0;
-
-    expenses = JSON.parse(
-        localStorage.getItem("expenses") || "[]"
+    let value = Number(
+        document.getElementById("budget").value
     );
 
-    document.getElementById("budget").value = budget;
+    if (!Number.isFinite(value) || value <= 0) {
+        alert("Please enter a valid budget!");
+        return;
+    }
 
+    budget = value;
+
+    saveData();
     updateDisplay();
+
+    document.getElementById("budget").value = "";
+
+    alert("Budget saved successfully!");
 }
 
-function resetData() {
+// Add expense (USD + L.L.)
+function addExpense() {
 
-    if (confirm("Are you sure you want to delete all data?")) {
+    let description = document.getElementById(
+        "description"
+    ).value.trim();
+
+    let usdInput = document.getElementById("usdAmount").value;
+    let llInput = document.getElementById("llAmount").value;
+
+    let usdAmount = Number(usdInput);
+    let llAmount = Number(llInput);
+
+    if (description === "") {
+        alert("Please enter an expense description!");
+        return;
+    }
+
+    if (
+        (usdInput === "" && llInput === "") ||
+        !Number.isFinite(usdAmount) ||
+        !Number.isFinite(llAmount) ||
+        usdAmount < 0 ||
+        llAmount < 0 ||
+        (usdAmount === 0 && llAmount === 0)
+    ) {
+        alert("Please enter a valid amount in USD or L.L.!");
+        return;
+    }
+
+    if (budget <= 0) {
+        alert("Please set your budget first!");
+        return;
+    }
+
+    // Convert L.L. to USD
+    let convertedLL = convertToUSD(llAmount);
+
+    // Combine both amounts in USD
+    let totalUSD = usdAmount + convertedLL;
+
+    let totalSpent = calculateSpent();
+
+    if (totalSpent + totalUSD > budget) {
+
+        let answer = confirm(
+            "Warning! This expense exceeds your remaining budget. Continue?"
+        );
+
+        if (!answer) {
+            return;
+        }
+    }
+
+    let expense = {
+        id: Date.now(),
+        description: description,
+        usdAmount: usdAmount,
+        llAmount: llAmount,
+        amountUSD: totalUSD
+    };
+
+    expenses.push(expense);
+
+    saveData();
+    updateDisplay();
+
+    document.getElementById("description").value = "";
+    document.getElementById("usdAmount").value = "";
+    document.getElementById("llAmount").value = "";
+}
+
+// Calculate total expenses in USD
+function calculateSpent() {
+
+    return expenses.reduce(
+        (sum, expense) => sum + expense.amountUSD,
+        0
+    );
+
+}
+
+// Delete expense
+function deleteExpense(id) {
+
+    expenses = expenses.filter(
+        expense => expense.id !== id
+    );
+
+    saveData();
+    updateDisplay();
+
+}
+
+// Update dashboard
+function updateDisplay() {
+
+    let spent = calculateSpent();
+
+    let remaining = budget - spent;
+
+    document.getElementById("budgetDisplay").textContent =
+        formatUSD(budget);
+
+    document.getElementById("spent").textContent =
+        formatUSD(spent);
+
+    document.getElementById("remaining").textContent =
+        formatUSD(remaining);
+
+    document.getElementById("remaining").style.color =
+        remaining < 0 ? "#dc2626" : "#16a34a";
+
+    displayExpenses();
+
+}
+
+// Display expenses
+function displayExpenses() {
+
+    let list = document.getElementById("expenseList");
+
+    list.innerHTML = "";
+
+    if (expenses.length === 0) {
+        list.innerHTML =
+            '<p class="empty">No expenses yet.</p>';
+        return;
+    }
+
+    expenses.forEach(function(expense) {
+
+        let div = document.createElement("div");
+        div.className = "expense";
+
+        let info = document.createElement("div");
+        info.className = "expense-info";
+
+        let title = document.createElement("h3");
+        title.textContent = expense.description;
+
+        let details = document.createElement("p");
+
+        if (expense.usdAmount !== undefined) {
+
+            let originalDetails = [];
+
+            if (expense.usdAmount > 0) {
+                originalDetails.push(
+                    "USD: " + formatUSD(expense.usdAmount)
+                );
+            }
+
+            if (expense.llAmount > 0) {
+                originalDetails.push(
+                    "L.L.: " + formatLL(expense.llAmount)
+                );
+            }
+
+            details.textContent =
+                originalDetails.join(" + ") +
+                "\nTotal: " + formatUSD(expense.amountUSD);
+
+        } else {
+
+            // Support data saved by the previous version
+            let original = expense.currency === "LL"
+                ? formatLL(expense.originalAmount)
+                : formatUSD(expense.originalAmount);
+
+            details.textContent =
+                "Original: " + original +
+                "\nTotal: " + formatUSD(expense.amountUSD);
+
+        }
+
+        details.style.whiteSpace = "pre-line";
+
+        info.appendChild(title);
+        info.appendChild(details);
+
+        let amountDiv = document.createElement("div");
+        amountDiv.className = "expense-amount";
+
+        let amountText = document.createElement("div");
+        amountText.textContent = formatUSD(expense.amountUSD);
+
+        let deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = function() {
+            deleteExpense(expense.id);
+        };
+
+        amountDiv.appendChild(amountText);
+        amountDiv.appendChild(deleteButton);
+
+        div.appendChild(info);
+        div.appendChild(amountDiv);
+
+        list.appendChild(div);
+
+    });
+
+}
+
+// Reset all data
+function resetAll() {
+
+    let answer = confirm(
+        "Are you sure you want to delete all your data?"
+    );
+
+    if (answer) {
 
         budget = 0;
         expenses = [];
 
-        localStorage.clear();
-
-        document.getElementById("budget").value = "";
+        localStorage.removeItem("budget");
+        localStorage.removeItem("expenses");
 
         updateDisplay();
+
+        alert("All data has been reset!");
+
     }
+
 }
 
-window.onload = loadData;
+// Start application
+updateDisplay();
 
 </script>
 
